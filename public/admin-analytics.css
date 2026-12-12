@@ -1,0 +1,24 @@
+.stats{padding-top:24px;padding-bottom:8px}
+.stats-box{border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px}
+.stats-head,.stats-chart-head,.stats-axis{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.stats-head h2{font-size:11px;font-weight:400;letter-spacing:.08em}
+.stats-refresh{color:var(--text-muted);font-size:10px;min-height:32px}
+.stats-refresh:hover{color:var(--text)}
+.stats-refresh:disabled{opacity:.5;cursor:wait}
+.stats-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:12px 0 24px}
+.stats-metrics div+div{border-left:1px solid var(--border);padding-left:24px}
+.stats-metrics dt{font-size:10px;color:var(--text-muted)}
+.stats-metrics dd{font-size:28px;line-height:1.2;letter-spacing:-.04em;margin-top:8px;font-variant-numeric:tabular-nums}
+.stats-chart-head{font-size:10px;margin-bottom:12px;flex-wrap:wrap}
+.stats-period{display:flex;gap:4px;margin-left:auto}
+.stats-period button{padding:6px 10px;min-height:32px;color:var(--text-muted);border-radius:var(--radius)}
+.stats-period button[aria-pressed=true]{background:var(--surface);color:var(--text)}
+.stats-chart{display:flex;align-items:stretch;gap:5px;height:104px;border-bottom:1px solid var(--border);padding-top:4px}
+.stats-bar{flex:1;min-width:0;display:flex;align-items:flex-end;justify-content:center;position:relative}
+.stats-bar::after{content:"";width:100%;height:var(--bar);min-height:2px;background:var(--border-input);opacity:.5;border-radius:2px 2px 0 0;transition:opacity .15s}
+.stats-bar:hover::after,.stats-bar:focus-visible::after,.stats-bar[aria-pressed=true]::after{opacity:1;background:var(--text)}
+.stats-axis{font-size:9px;color:var(--text-muted);margin-top:8px;font-variant-numeric:tabular-nums}
+.stats-note{font-size:10px;color:var(--text-muted);text-transform:none;letter-spacing:.01em;margin-top:16px;line-height:1.6}
+.stats-status{font-size:11px;color:var(--text-muted);text-transform:none;letter-spacing:.01em;padding:12px 0}
+.stats-detail{font-variant-numeric:tabular-nums;min-height:16px}
+@media(max-width:800px){.stats-box{padding:16px}.stats-metrics{gap:12px}.stats-metrics div+div{padding-left:12px}.stats-metrics dd{font-size:24px}.stats-metrics dt{font-size:9px}.stats-chart{gap:3px}.stats-period button{padding:6px 8px}}

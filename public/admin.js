@@ -32,6 +32,7 @@ async function request(url, opts) {
 }
 
 function showLogin() {
+  window.TemptAnalytics.clear();
   $('#panel').hidden = true;
   $('#login').hidden = false;
 }
@@ -39,6 +40,7 @@ function showLogin() {
 async function showPanel() {
   $('#login').hidden = true;
   $('#panel').hidden = false;
+  window.TemptAnalytics.load();
   const [list, rates] = await Promise.all([api('/api/products?fresh'), api('/api/settings?fresh')]);
   products = list;
   for (const [k, v] of Object.entries(rates)) if ($('#rates')[k] && k !== 'types' && k !== 'sizeTemplates') $('#rates')[k].value = v || '';
@@ -780,3 +782,4 @@ $('#yp-add').onclick = async () => {
     btn.disabled = false;
   }
 };
+

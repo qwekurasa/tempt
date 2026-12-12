@@ -1,7 +1,8 @@
 const express = require('express');
 const crypto = require('crypto');
 const path = require('path');
-const { put } = require('@vercel/blob');
+const { put, list } = require('@vercel/blob');
+const { createAnalytics } = require('./analytics');
 const { handleUpload } = require('@vercel/blob/client');
 const seed = require('./data/products.json');
 const Shipping = require('./public/shipping.js');
@@ -93,6 +94,7 @@ function isAdmin(req) {
   return !!exp && !!sig && Number(exp) > Date.now() && sameHash(sig, sign(exp));
 }
 const auth = (req, res, next) => (isAdmin(req) ? next() : res.status(401).json({ error: 'Нужна авторизация' }));
+const analytics = createAnalytics({ put, list, persistent: () => !!blobHost() });
 
 const hits = new Map();
 const limit = (max, ms) => (req, res, next) => {
@@ -175,6 +177,34 @@ app.post('/api/logout', (req, res) => {
   res.json({ ok: true });
 });
 app.get('/api/me', auth, (req, res) => res.json({ ok: true }));
+
+// Открытия страниц витрины. Админ, известные боты и preview-деплои не учитываются.
+app.post('/api/analytics/view', limit(120, 60e3), async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  if (isAdmin(req) || (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production') || /bot|crawler|spider|slurp|headless|preview/i.test(req.get('user-agent') || '')) return res.status(204).end();
+  if (req.get('sec-fetch-site') === 'cross-site') return res.status(403).end();
+  const origin = req.get('origin');
+  if (origin) {
+    try { if (new URL(origin).host !== req.get('host')) return res.status(403).end(); }
+    catch { return res.status(403).end(); }
+  }
+  try {
+    await analytics.record();
+    res.status(204).end();
+  } catch (error) {
+    console.error('analytics:', error.message);
+    res.status(503).json({ error: 'Статистика временно недоступна' });
+  }
+});
+
+app.get('/api/analytics', auth, async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try { res.json(await analytics.summary('fresh' in req.query)); }
+  catch (error) {
+    console.error('analytics:', error.message);
+    res.status(503).json({ error: 'Статистика временно недоступна' });
+  }
+});
 
 app.get('/api/settings', async (req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -465,3 +495,4 @@ app.use((err, req, res, next) => {
 
 module.exports = app;
 if (require.main === module) app.listen(PORT, () => console.log(`tempt: http://localhost:${PORT}`));
+
