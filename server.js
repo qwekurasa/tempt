@@ -4,7 +4,8 @@ const path = require('path');
 const { put, list } = require('@vercel/blob');
 const { createAnalytics } = require('./analytics');
 const { handleUpload } = require('@vercel/blob/client');
-const seed = require('./data/products.json');
+const demo = process.env.NO_RATE_LIMIT === '1' && !process.env.VERCEL;
+const seed = demo ? require('./data/products.json') : require('./data/store/products.json');
 const Shipping = require('./public/shipping.js');
 
 const { PORT = 3000, ADMIN_PASSWORD, BOT_TOKEN, CHAT_ID } = process.env;
@@ -38,7 +39,7 @@ async function load(fresh) {
   return r.json();
 }
 // Курсы и тарифы доставки, меняются в админке. Значения по умолчанию — public/shipping.js.
-let memSettings = Shipping.settings({}); // без Blob (локально) — в памяти
+let memSettings = Shipping.settings(demo ? {} : require('./data/store/settings.json')); // без Blob (локально) — в памяти
 async function loadSettings(fresh) {
   const host = blobHost();
   if (!host) return memSettings;
@@ -378,7 +379,7 @@ app.get('/api/yupoo/img', auth, async (req, res) => {
 });
 
 // --- форум: посты с фото и текстом ---
-let memPosts = []; // без Blob (локально, e2e) — в памяти
+let memPosts = demo ? [] : require('./data/store/posts.json'); // без Blob (локально, e2e) — в памяти
 async function loadPosts(fresh) {
   const host = blobHost();
   if (!host) return structuredClone(memPosts);
