@@ -15,7 +15,7 @@ const rub = n => n.toLocaleString('ru-RU') + ' ₽';
 
 // --- storage (Vercel Blob) ---
 const isBlob = u => /^https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\//.test(u);
-const isImage = u => typeof u === 'string' && (isBlob(u) || /^\/demo\/[\w-]+\.svg$/.test(u) || (!blobHost() && /^\/mem\/[\w-]+\.\w+$/.test(u)));
+const isImage = u => typeof u === 'string' && (isBlob(u) || /^\/store-images\/[\w-]+\.(png|jpe?g|webp|avif)$/i.test(u) || /^\/demo\/[\w-]+\.svg$/.test(u) || (!blobHost() && /^\/mem\/[\w-]+\.\w+$/.test(u)));
 // Фото из хранилища не удаляются автоматически: так ни одна ошибка не сотрёт фото живого товара.
 const removeImages = urls => {
   if (process.env.LOG_DELETES) console.log('DEL (skipped)', JSON.stringify(urls));
