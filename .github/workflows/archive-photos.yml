@@ -1,0 +1,20 @@
+name: Archive shop photos
+on:
+  push:
+    branches: [archive-temptstr-photos]
+    paths: ['.github/workflows/archive-photos.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/archive-photos.cjs
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/store-images data/store/products.json data/store/posts.json
+          git commit -m "Archive original storefront images"
+          git push origin HEAD:archive-temptstr-photos
